@@ -538,3 +538,53 @@ footer p {
   font-size: 11px;
   margin-top: 20px;
 }
+
+.waiting-stars {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 22px;
+  margin: 35px 0;
+}
+
+.waiting-star {
+  padding: 22px 12px;
+  border: 1px solid rgba(241, 202, 126, 0.3);
+  border-radius: 18px;
+  background: rgba(8, 11, 25, 0.65);
+  text-align: center;
+  animation: starGlow 3s ease-in-out infinite;
+}
+
+.waiting-star-icon {
+  color: #f1ca7e;
+  font-size: 54px;
+  text-shadow: 0 0 12px rgba(241, 202, 126, 0.8),
+               0 0 28px rgba(241, 202, 126, 0.45);
+  margin-bottom: 12px;
+}
+
+.waiting-star h3 {
+  color: #fff;
+  font-size: 16px;
+  margin: 8px 0;
+}
+
+.waiting-star-details {
+  color: #c7c5d4;
+  font-size: 12px;
+  margin: 8px 0 14px;
+}
+
+.waiting-star-lock {
+  color: #f1ca7e;
+  font-size: 10px;
+}
+
+@keyframes starGlow {
+  0%, 100% {
+    box-shadow: 0 0 8px rgba(241, 202, 126, 0.05);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(241, 202, 126, 0.16);
+  }
+}

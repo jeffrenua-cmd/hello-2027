@@ -59,14 +59,7 @@ export async function GET(
     )
 
     const today = `${dateValues.year}-${dateValues.month}-${dateValues.day}`
-
-    if (today < '2027-01-01') {
-      return NextResponse.json({
-        locked: true,
-        ownerName: page.owner_name,
-        unlockDate: 'January 1, 2027',
-      })
-    }
+    const locked = today < '2027-01-01'
 
     const { data: gifts, error: giftsError } = await supabaseAdmin
       .from('gift_page_gifts')
@@ -76,6 +69,25 @@ export async function GET(
 
     if (giftsError) throw giftsError
 
+    // Before January 1, return gift previews only.
+    if (locked) {
+      const previews = (gifts || []).map(gift => ({
+        id: gift.id,
+        sender_name: gift.sender_name,
+        has_message: Boolean(gift.message),
+        has_photo: Boolean(gift.photo_url),
+        created_at: gift.created_at,
+      }))
+
+      return NextResponse.json({
+        locked: true,
+        ownerName: page.owner_name,
+        gifts: previews,
+        unlockDate: 'January 1, 2027',
+      })
+    }
+
+    // After January 1, return the actual gifts.
     const giftsWithLinks = await Promise.all(
       (gifts || []).map(async gift => {
         let photoUrl = null

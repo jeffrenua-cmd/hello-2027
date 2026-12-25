@@ -9,6 +9,8 @@ type Gift = {
   message: string | null
   photo_url: string | null
   created_at: string
+  has_message?: boolean
+  has_photo?: boolean
 }
 
 export default function OwnerPage() {
@@ -36,6 +38,8 @@ export default function OwnerPage() {
   useEffect(() => {
     if (!slug || !token) return
 
+    let active = true
+
     async function loadGifts() {
       try {
         const response = await fetch(
@@ -49,24 +53,33 @@ export default function OwnerPage() {
           throw new Error(data.error || 'Could not load your gifts.')
         }
 
+        if (!active) return
+
         setOwnerName(data.ownerName)
         setLocked(data.locked)
-
-        if (!data.locked) {
-          setGifts(data.gifts || [])
-        }
+        setGifts(data.gifts || [])
+        setError('')
       } catch (err) {
+        if (!active) return
+
         setError(
           err instanceof Error
             ? err.message
             : 'Something went wrong.'
         )
       } finally {
-        setLoading(false)
+        if (active) setLoading(false)
       }
     }
 
     loadGifts()
+
+    const interval = setInterval(loadGifts, 15000)
+
+    return () => {
+      active = false
+      clearInterval(interval)
+    }
   }, [slug, token])
 
   if (loading) {
@@ -98,18 +111,62 @@ export default function OwnerPage() {
   if (locked) {
     return (
       <main className="gift-page">
-        <div className="gift-card">
+        <div className="gift-card owner-card">
           <div className="gift-symbol">✧</div>
-          <p className="gift-eyebrow">SOMETHING SPECIAL AWAITS</p>
-          <h1>
-            {ownerName}, your gifts are <span>waiting!</span>
-          </h1>
-          <p className="gift-description">
-            Your friends and family have left something special
-            for you. Your collection will unlock on January 1, 2027.
+
+          <p className="gift-eyebrow">
+            YOUR GLOW 2027 SURPRISES
           </p>
+
+          <h1>
+            {ownerName}, your stars are <span>arriving!</span>
+          </h1>
+
+          <p className="gift-description">
+            Your friends and family are leaving special gifts for you.
+            Each star represents a surprise waiting to be opened.
+          </p>
+
           <div className="name-divider">✦ ✧ ✦</div>
-          <p className="gift-note">A new year. A little more magic.</p>
+
+          <h2 className="owner-count">
+            {gifts.length} {gifts.length === 1 ? 'star' : 'stars'} collected
+          </h2>
+
+          {gifts.length === 0 ? (
+            <p className="gift-note">
+              Your first star is waiting to arrive. Share your gift link
+              with friends and family!
+            </p>
+          ) : (
+            <div className="waiting-stars">
+              {gifts.map((gift) => (
+                <div className="waiting-star" key={gift.id}>
+                  <div className="waiting-star-icon">★</div>
+
+                  <h3>{gift.sender_name}</h3>
+
+                  <p className="waiting-star-details">
+                    {gift.has_message && gift.has_photo
+                      ? 'A letter and photo'
+                      : gift.has_photo
+                        ? 'A photo surprise'
+                        : 'A special letter'}
+                  </p>
+
+                  <span className="waiting-star-lock">
+                    ✧ Opens January 1
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="name-divider">✦ ✧ ✦</div>
+
+          <p className="gift-note">
+            Your surprises unlock on January 1, 2027.
+          </p>
         </div>
       </main>
     )
@@ -119,10 +176,13 @@ export default function OwnerPage() {
     <main className="gift-page">
       <div className="gift-card owner-card">
         <div className="gift-symbol">✧</div>
+
         <p className="gift-eyebrow">YOUR GLOW 2027 COLLECTION</p>
+
         <h1>
           Happy New Year, <span>{ownerName}!</span>
         </h1>
+
         <p className="gift-description">
           These special messages and memories were sent just for you.
         </p>
