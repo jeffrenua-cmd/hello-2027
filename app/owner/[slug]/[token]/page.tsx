@@ -24,7 +24,7 @@ export default function OwnerPage() {
   useEffect(() => {
     const parts = window.location.pathname.split('/').filter(Boolean)
 
-    if (parts.length !== 4) {
+    if (parts.length !== 3) {
       setError('This private link is invalid.')
       setLoading(false)
       return
@@ -40,7 +40,7 @@ export default function OwnerPage() {
     async function loadGifts() {
       try {
         const response = await fetch(
-          `/api/owner/${slug}/${token}`,
+         `/api/Owner/${slug}/${token}`,
           { cache: 'no-store' }
         )
 
