@@ -1,26 +1,540 @@
-@import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #080b19;
+  color: #ffffff;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.navbar {
+  height: 76px;
+  padding: 0 8%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #080b19;
+}
+
+.logo {
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: white;
+  text-decoration: none;
+}
+
+.logo span {
+  color: #f3c978;
+}
+
+.nav-link {
+  color: #d5d5e4;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.hero {
+  min-height: 650px;
+  padding: 100px 20px 55px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 45%, #29204c 0%, transparent 55%),
+    linear-gradient(140deg, #080b19, #10152c 60%, #080b19);
+}
+
+.stars {
+  color: #f4d58e;
+  font-size: 25px;
+  margin-bottom: 35px;
+}
+
+.eyebrow {
+  color: #edc878;
+  font-size: 11px;
+  letter-spacing: 3px;
+  font-weight: 700;
+  margin-bottom: 22px;
+}
+
+.hero h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(40px, 7vw, 76px);
+  line-height: 1.15;
+  font-weight: 600;
+}
+
+.hero h1 span {
+  color: #f1ca7e;
+}
+
+.intro {
+  color: #c2c4d5;
+  max-width: 570px;
+  margin: 25px auto;
+  line-height: 1.9;
+  font-size: 15px;
+}
+
+.hero-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-top: 35px;
+}
+
+.primary-btn,
+.secondary-btn {
+  padding: 16px 25px;
+  border-radius: 7px;
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.primary-btn {
+  color: #171326;
+  background: #f1cc82;
+}
+
+.secondary-btn {
+  color: white;
+  border: 1px solid #55516e;
+}
+
+.fireworks {
+  display: flex;
+  justify-content: space-around;
+  max-width: 750px;
+  margin: 65px auto 0;
+  color: #f4d58e;
+  font-size: 32px;
+}
+
+.fireworks span:nth-child(even) {
+  color: #a9b9ff;
+  font-size: 24px;
+}
+
+.year {
+  font-family: 'Playfair Display', serif;
+  color: #f1ca7e;
+  font-size: clamp(65px, 12vw, 120px);
+  font-weight: 700;
+  opacity: 0.95;
+  text-shadow: 0 0 45px #dcae6044;
+}
+
+.hero-bottom {
+  color: #9d9fb7;
+  letter-spacing: 3px;
+  font-size: 10px;
+  margin-top: 10px;
+}
+
+.how {
+  padding: 100px 8%;
+  text-align: center;
+  background: #0d1123;
+}
+
+.how h2,
+.gift-section h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 38px;
+}
+
+.section-intro {
+  color: #aeb1c6;
+  margin-top: 15px;
+  font-size: 14px;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+  max-width: 1050px;
+  margin: 55px auto 0;
+}
+
+.step {
+  background: #171d34;
+  border: 1px solid #2c3450;
+  border-radius: 13px;
+  padding: 35px 25px;
+}
+
+.step-icon {
+  font-size: 38px;
+  margin-bottom: 20px;
+}
+
+.step h3 {
+  color: #f2d28e;
+  margin-bottom: 14px;
+  font-size: 17px;
+}
+
+.step p {
+  color: #b7bad0;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.gift-section {
+  text-align: center;
+  padding: 100px 20px;
+  background: linear-gradient(130deg, #17132f, #101b34);
+}
+
+.gift-section > p:not(.eyebrow) {
+  max-width: 600px;
+  margin: 20px auto;
+  color: #c0c3d7;
+  line-height: 1.9;
+  font-size: 14px;
+}
+
+.gift-types {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 35px;
+}
+
+.gift-types span {
+  padding: 13px 18px;
+  border: 1px solid #51476a;
+  border-radius: 30px;
+  color: #f4d58e;
+  font-size: 12px;
+}
+
+footer {
+  padding: 35px 20px;
+  text-align: center;
+  background: #080b19;
+}
+
+footer p {
+  color: #9295aa;
+  font-size: 12px;
+  margin-top: 12px;
+}
+
+@media (max-width: 700px) {
+  .hero {
+    padding-top: 75px;
+  }
+
+  .steps {
+    grid-template-columns: 1fr;
+  }
+
+  .how {
+    padding: 75px 6%;
+  }
+
+  .how h2,
+  .gift-section h2 {
+    font-size: 30px;
+  }
+
+  .navbar {
+    padding: 0 6%;
+  }
+}
+
+/* GLOW 2027 GIFT PAGE */
+
+.gift-page {
+  min-height: 100vh;
+  padding: 45px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  color: white;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 15% 20%, #39245e 0%, transparent 40%),
+    radial-gradient(ellipse at 85% 80%, #29265b 0%, transparent 40%),
+    linear-gradient(135deg, #090d24, #171331, #090d24);
+}
+
+.gift-stars {
+  color: #e8cb82;
+  font-size: 25px;
+  letter-spacing: 12px;
+  margin-bottom: 30px;
+  animation: giftGlow 3s ease-in-out infinite;
+}
+
+.gift-brand {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 5px;
+  margin-bottom: 35px;
+}
+
+.gift-brand span {
+  color: #e8cb82;
+}
+
+.gift-card {
+  width: 100%;
+  max-width: 540px;
+  padding: 45px 35px;
+  border: 1px solid rgba(232, 203, 130, 0.65);
+  border-radius: 25px;
+  background: rgba(25, 27, 59, 0.85);
+  box-shadow: 0 0 60px rgba(155, 112, 224, 0.15);
+  backdrop-filter: blur(15px);
+}
+
+.gift-symbol {
+  color: #e8cb82;
+  font-size: 55px;
+  margin-bottom: 15px;
+}
+
+.gift-eyebrow {
+  color: #e8cb82;
+  font-size: 11px;
+  letter-spacing: 3px;
+  font-weight: 700;
+}
+
+.gift-card h1 {
+  color: white;
+  font-family: Georgia, serif;
+  font-size: clamp(30px, 6vw, 43px);
+  line-height: 1.25;
+  margin: 25px 0;
+}
+
+.gift-card h1 span {
+  color: #e8cb82;
+  font-style: italic;
+}
+
+.gift-description {
+  color: #c5c5d8;
+  font-size: 15px;
+  line-height: 1.8;
+  max-width: 390px;
+  margin: 0 auto 25px;
+}
+
+.name-divider {
+  color: #e8cb82;
+  letter-spacing: 10px;
+  margin: 25px 0;
+}
+
+.gift-label {
+  display: block;
+  color: #e8cb82;
+  font-size: 11px;
+  letter-spacing: 2px;
+  font-weight: 700;
+  text-align: left;
+  margin-bottom: 12px;
+}
+
+.gift-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 18px;
+  border: 1px solid rgba(232, 203, 130, 0.7);
+  border-radius: 12px;
+  background: #11152f;
+  color: white;
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.gift-input:focus {
+  border-color: #f3d994;
+  box-shadow: 0 0 18px rgba(232, 203, 130, 0.2);
+}
+
+.gift-input::placeholder {
+  color: #85869e;
+}
+
+.gift-button {
+  width: 100%;
+  padding: 18px;
+  margin-top: 20px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(110deg, #b18a43, #f1d797, #b18a43);
+  color: #17152a;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.gift-button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(232, 203, 130, 0.25);
+}
+
+.gift-button span {
+  margin-left: 8px;
+}
+
+.gift-note {
+  color: #a6a6bd;
+  font-size: 12px;
+  margin-top: 20px;
+}
+
+.gift-error {
+  color: #ff9999;
+  font-size: 13px;
+}
+
+.gift-footer {
+  color: #aaa2c3;
+  font-size: 10px;
+  letter-spacing: 3px;
+  margin-top: 35px;
+}
+
+@keyframes giftGlow {
+  0%, 100% { opacity: 0.65; }
+  50% { opacity: 1; }
+}
+
+@media (max-width: 500px) {
+  .gift-card {
+    padding: 35px 22px;
+  }
+
+  .gift-brand {
+    margin-bottom: 25px;
+  }
+}
+.gift-card textarea.gift-input {
+  min-height: 150px;
+  resize: vertical;
+  font-family: inherit;
+  line-height: 1.6;
+}
+
+.gift-upload {
+  margin-top: 28px;
+  text-align: left;
+}
+
+.gift-upload input[type="file"] {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  color: #fff;
+  font-size: 13px;
+}
+
+.gift-preview {
+  margin-top: 18px;
+}
+
+.gift-preview img,
+.gift-preview video {
+  display: block;
+  width: 100%;
+  max-height: 300px;
+  object-fit: contain;
+  border-radius: 12px;
+  margin-bottom: 12px;
+}
+
+.gift-preview button {
+  background: transparent;
+  border: 1px solid #c9a45c;
+  color: #e5c783;
+  padding: 9px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* GLOW 2027 PRIVATE OWNER PAGE */
+
+.owner-card {
+  max-width: 750px;
+}
+
+.owner-count {
+  color: #f1ca7e;
+  font-family: 'Playfair Display', serif;
+  font-size: 24px;
+  margin: 25px 0;
+}
+
+.owner-gifts {
+  display: grid;
+  gap: 25px;
+  margin-top: 30px;
+  text-align: left;
+}
+
+.owner-gift {
+  padding: 28px;
+  border: 1px solid rgba(232, 203, 130, 0.35);
+  border-radius: 16px;
+  background: rgba(8, 11, 25, 0.65);
+}
+
+.owner-gift h2 {
+  color: #f1ca7e;
+  font-family: 'Playfair Display', serif;
+  font-size: 24px;
+  margin: 12px 0 20px;
+}
+
+.owner-message {
+  color: #e0deeb;
+  font-size: 15px;
+  line-height: 1.9;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-bottom: 20px;
+}
+
+.owner-photo,
+.owner-video {
+  display: block;
+  width: 100%;
+  max-height: 450px;
+  object-fit: contain;
+  border-radius: 12px;
+  margin-top: 18px;
+  background: #080b19;
+}
+
+.gift-date {
+  color: #9295aa;
+  font-size: 11px;
+  margin-top: 20px;
 }

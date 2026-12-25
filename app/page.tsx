@@ -1,69 +1,135 @@
-import Image from "next/image";
+
+'use client'
+
+import { useState } from 'react'
 
 export default function Home() {
+  const [name, setName] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+
+  async function createPage() {
+    if (!name.trim()) {
+      setError('Please enter your name.')
+      return
+    }
+
+    setLoading(true)
+    setError('')
+
+    try {
+      const response = await fetch('/api/pages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name }),
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Could not create your page.')
+      }
+
+      sessionStorage.setItem('glowOwnerUrl', data.ownerUrl)
+
+      window.location.href = `/created?public=${encodeURIComponent(data.publicUrl)}`
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong.')
+      setLoading(false)
+    }
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main>
+      <nav className="navbar">
+        <a href="#" className="logo">GLOW<span>2027</span></a>
+        <a href="#how-it-works" className="nav-link">How it works</a>
+      </nav>
+
+      <section className="hero">
+        <div className="stars">✦　 ✧　　 ✦　　✧</div>
+        <p className="eyebrow">✦ A NEW YEAR. A NEW KIND OF MAGIC ✦</p>
+
+        <h1>Make someone's<br /><span>2027 unforgettable.</span></h1>
+
+        <p className="intro">
+          A little surprise can mean everything.
+          Create your personal gift page, share your link
+          and let the people you love make your New Year special.
+        </p>
+
+        <div className="create-form">
+          <input
+            type="text"
+            placeholder="Enter your name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            maxLength={60}
+          />
+
+          <button onClick={createPage} disabled={loading}>
+            {loading ? 'Creating your page...' : 'Create My Gift Page →'}
+          </button>
+
+          {error && <p className="form-error">{error}</p>}
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <div className="fireworks">
+          <span>✧</span><span>✦</span><span>✧</span><span>✦</span><span>✧</span>
         </div>
-      </main>
-    </div>
-  );
+
+        <div className="year">2027</div>
+        <p className="hero-bottom">YOUR MOMENTS. YOUR PEOPLE. YOUR SURPRISES.</p>
+      </section>
+
+      <section className="how" id="how-it-works">
+        <p className="eyebrow">SIMPLE. PERSONAL. MAGICAL.</p>
+        <h2>How does it work?</h2>
+        <p className="section-intro">
+          Three simple steps to make someone's New Year special.
+        </p>
+
+        <div className="steps">
+          <article className="step">
+            <div className="step-icon">🌟</div>
+            <h3>Create your page</h3>
+            <p>Enter your name and get your own unique sharing link.</p>
+          </article>
+
+          <article className="step">
+            <div className="step-icon">💌</div>
+            <h3>Share the excitement</h3>
+            <p>Send your link to friends and family so they can create digital gifts for you.</p>
+          </article>
+
+          <article className="step">
+            <div className="step-icon">🎆</div>
+            <h3>Unlock your surprises</h3>
+            <p>On January 1, 2027, discover every gift sent to you.</p>
+          </article>
+        </div>
+      </section>
+
+      <section className="gift-section">
+        <p className="eyebrow">A SURPRISE FROM SOMEONE SPECIAL</p>
+        <h2>Every gift tells a story.</h2>
+        <p>
+          Heartfelt letters, beautiful memories, photos and video messages.
+          There's no limit on how many surprises you can receive.
+        </p>
+        <div className="gift-types">
+          <span>💌 Personal letters</span>
+          <span>📸 Special memories</span>
+          <span>🎥 Video messages</span>
+          <span>✨ Creative surprises</span>
+        </div>
+      </section>
+
+      <footer>
+        <a href="#" className="logo">GLOW<span>2027</span></a>
+        <p>A little magic goes a long way. ✨</p>
+        <p>© 2026 Glow 2027</p>
+      </footer>
+    </main>
+  )
 }
