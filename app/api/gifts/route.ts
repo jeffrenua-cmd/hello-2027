@@ -3,42 +3,34 @@ import { randomUUID, createHash } from 'crypto'
 import { NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabaseAdmin'
 
-const MAX_TOTAL_FILE_SIZE = 4 * 1024 * 1024
+const MAX_PHOTO_SIZE = 4 * 1024 * 1024
 
-async function hasValidSignature(file: File, type: string) {
+async function hasValidSignature(file: File) {
   const bytes = new Uint8Array(
     await file.slice(0, 12).arrayBuffer()
   )
 
-  const matches = (signature: number[]) =>
-    signature.every((byte, index) => bytes[index] === byte)
-
-  if (type === 'image/jpeg') return matches([0xff, 0xd8, 0xff])
-
-  if (type === 'image/png') {
-    return matches([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+  if (file.type === 'image/jpeg') {
+    return bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff
   }
 
-  if (type === 'image/webp') {
+  if (file.type === 'image/png') {
+    return [137, 80, 78, 71, 13, 10, 26, 10]
+      .every((byte, index) => bytes[index] === byte)
+  }
+
+  if (file.type === 'image/webp') {
     return (
-      matches([0x52, 0x49, 0x46, 0x46]) &&
+      bytes[0] === 0x52 &&
+      bytes[1] === 0x49 &&
+      bytes[2] === 0x46 &&
+      bytes[3] === 0x46 &&
       bytes[8] === 0x57 &&
       bytes[9] === 0x45 &&
       bytes[10] === 0x42 &&
       bytes[11] === 0x50
     )
   }
-
-  if (type === 'video/mp4' || type === 'video/quicktime') {
-    return (
-      bytes[4] === 0x66 &&
-      bytes[5] === 0x74 &&
-      bytes[6] === 0x79 &&
-      bytes[7] === 0x70
-    )
-  }
-
-  if (type === 'video/webm') return matches([0x1a, 0x45, 0xdf, 0xa3])
 
   return false
 }
@@ -51,7 +43,7 @@ export async function POST(request: Request) {
 
     if (contentLength > 4.4 * 1024 * 1024) {
       return NextResponse.json(
-        { error: 'Your upload is too large. Please use smaller files.' },
+        { error: 'Your photo is too large. Please use a smaller image.' },
         { status: 413 }
       )
     }
@@ -63,7 +55,6 @@ export async function POST(request: Request) {
     const message = String(formData.get('message') || '').trim()
 
     const photoValue = formData.get('photo')
-    const videoValue = formData.get('video')
 
     if (!/^[a-f0-9]{16}$/i.test(slug)) {
       return NextResponse.json(
@@ -79,25 +70,21 @@ export async function POST(request: Request) {
       )
     }
 
-    if (
-      (photoValue !== null && !(photoValue instanceof File)) ||
-      (videoValue !== null && !(videoValue instanceof File))
-    ) {
+    if (photoValue !== null && !(photoValue instanceof File)) {
       return NextResponse.json(
-        { error: 'Invalid file upload.' },
+        { error: 'Invalid photo upload.' },
         { status: 400 }
       )
     }
 
     const photo =
-      photoValue instanceof File && photoValue.size > 0 ? photoValue : null
+      photoValue instanceof File && photoValue.size > 0
+        ? photoValue
+        : null
 
-    const video =
-      videoValue instanceof File && videoValue.size > 0 ? videoValue : null
-
-    if (!message && !photo && !video) {
+    if (!message && !photo) {
       return NextResponse.json(
-        { error: 'Please add a letter, photo or video.' },
+        { error: 'Please add a letter or photo.' },
         { status: 400 }
       )
     }
@@ -142,39 +129,17 @@ export async function POST(request: Request) {
       )
     }
 
-    // FILE SIZE VALIDATION.
-    if (
-      (photo && photo.size > MAX_TOTAL_FILE_SIZE) ||
-      (video && video.size > MAX_TOTAL_FILE_SIZE) ||
-      (photo && video && photo.size + video.size > MAX_TOTAL_FILE_SIZE)
-    ) {
-      return NextResponse.json(
-        { error: 'Your combined photo and video size must be under 4 MB.' },
-        { status: 400 }
-      )
-    }
-
-    const allowedPhotoTypes = ['image/jpeg', 'image/png', 'image/webp']
-    const allowedVideoTypes = ['video/mp4', 'video/webm', 'video/quicktime']
-
+    // PHOTO VALIDATION.
     if (
       photo &&
-      (!allowedPhotoTypes.includes(photo.type) ||
-        !(await hasValidSignature(photo, photo.type)))
-    ) {
-      return NextResponse.json(
-        { error: 'Invalid photo. Use a genuine JPG, PNG or WebP image.' },
-        { status: 400 }
+      (
+        photo.size > MAX_PHOTO_SIZE ||
+        !['image/jpeg', 'image/png', 'image/webp'].includes(photo.type) ||
+        !(await hasValidSignature(photo))
       )
-    }
-
-    if (
-      video &&
-      (!allowedVideoTypes.includes(video.type) ||
-        !(await hasValidSignature(video, video.type)))
     ) {
       return NextResponse.json(
-        { error: 'Invalid video. Use a genuine MP4, WebM or MOV video.' },
+        { error: 'Photos must be valid JPG, PNG or WebP images under 4 MB.' },
         { status: 400 }
       )
     }
@@ -194,7 +159,6 @@ export async function POST(request: Request) {
     }
 
     let photoPath: string | null = null
-    let videoPath: string | null = null
 
     // UPLOAD PHOTO.
     if (photo) {
@@ -218,28 +182,6 @@ export async function POST(request: Request) {
       uploadedFiles.push(photoPath)
     }
 
-    // UPLOAD VIDEO.
-    if (video) {
-      const extensions: Record<string, string> = {
-        'video/mp4': 'mp4',
-        'video/webm': 'webm',
-        'video/quicktime': 'mov',
-      }
-
-      videoPath = `${page.id}/${randomUUID()}.${extensions[video.type]}`
-
-      const { error } = await supabaseAdmin.storage
-        .from('glow-gifts')
-        .upload(videoPath, video, {
-          contentType: video.type,
-          upsert: false,
-        })
-
-      if (error) throw error
-
-      uploadedFiles.push(videoPath)
-    }
-
     // SAVE GIFT.
     const { error: giftError } = await supabaseAdmin
       .from('gift_page_gifts')
@@ -248,7 +190,7 @@ export async function POST(request: Request) {
         sender_name: senderName,
         message: message || null,
         photo_url: photoPath,
-        video_url: videoPath,
+        video_url: null,
       })
 
     if (giftError) throw giftError
@@ -259,13 +201,9 @@ export async function POST(request: Request) {
     })
   } catch (error) {
     if (uploadedFiles.length > 0) {
-      const { error: cleanupError } = await supabaseAdmin.storage
+      await supabaseAdmin.storage
         .from('glow-gifts')
         .remove(uploadedFiles)
-
-      if (cleanupError) {
-        console.error('File cleanup failed:', cleanupError)
-      }
     }
 
     console.error('Gift saving error:', error)

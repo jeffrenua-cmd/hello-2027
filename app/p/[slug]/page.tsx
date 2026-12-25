@@ -13,21 +13,15 @@ export default function GiftPage() {
 
   const [message, setMessage] = useState('')
   const [photo, setPhoto] = useState<File | null>(null)
-  const [video, setVideo] = useState<File | null>(null)
   const [photoPreview, setPhotoPreview] = useState('')
-  const [videoPreview, setVideoPreview] = useState('')
   const [saving, setSaving] = useState(false)
   const [success, setSuccess] = useState(false)
 
-  // Get the page slug from the URL
   useEffect(() => {
-    const currentSlug =
-      window.location.pathname.split('/').pop() || ''
-
+    const currentSlug = window.location.pathname.split('/').pop() || ''
     setSlug(currentSlug)
   }, [])
 
-  // Load recipient's name
   useEffect(() => {
     if (!slug) return
 
@@ -49,9 +43,7 @@ export default function GiftPage() {
         setOwnerName(data.ownerName)
       } catch (err) {
         setError(
-          err instanceof Error
-            ? err.message
-            : 'Something went wrong.'
+          err instanceof Error ? err.message : 'Something went wrong.'
         )
       } finally {
         setLoading(false)
@@ -61,7 +53,6 @@ export default function GiftPage() {
     loadPage()
   }, [slug])
 
-  // Create photo preview
   useEffect(() => {
     if (!photo) {
       setPhotoPreview('')
@@ -74,20 +65,6 @@ export default function GiftPage() {
     return () => URL.revokeObjectURL(url)
   }, [photo])
 
-  // Create video preview
-  useEffect(() => {
-    if (!video) {
-      setVideoPreview('')
-      return
-    }
-
-    const url = URL.createObjectURL(video)
-    setVideoPreview(url)
-
-    return () => URL.revokeObjectURL(url)
-  }, [video])
-
-  // Continue after entering sender's name
   function continueToGift() {
     const cleanName = senderName.trim()
 
@@ -101,10 +78,9 @@ export default function GiftPage() {
     setContinued(true)
   }
 
-  // Save and send the gift
   async function sendGift() {
-    if (!message.trim() && !photo && !video) {
-      setError('Please add a letter, photo or video.')
+    if (!message.trim() && !photo) {
+      setError('Please add a letter or photo.')
       return
     }
 
@@ -119,34 +95,38 @@ export default function GiftPage() {
       formData.append('message', message)
 
       if (photo) formData.append('photo', photo)
-      if (video) formData.append('video', video)
 
       const response = await fetch('/api/gifts', {
         method: 'POST',
         body: formData,
       })
 
-      const data = await response.json()
+      const responseText = await response.text()
+
+      let result
+
+      try {
+        result = JSON.parse(responseText)
+      } catch {
+        throw new Error(
+          `Server returned an unexpected response: ${responseText.slice(0, 200)}`
+        )
+      }
 
       if (!response.ok) {
-        throw new Error(
-          data.error || 'Could not send your gift.'
-        )
+        throw new Error(result.error || 'Could not send your gift.')
       }
 
       setSuccess(true)
     } catch (err) {
       setError(
-        err instanceof Error
-          ? err.message
-          : 'Something went wrong.'
+        err instanceof Error ? err.message : 'Something went wrong.'
       )
     } finally {
       setSaving(false)
     }
   }
 
-  // Loading screen
   if (loading) {
     return (
       <main className="gift-page">
@@ -155,7 +135,6 @@ export default function GiftPage() {
     )
   }
 
-  // Error screen
   if (error && !ownerName) {
     return (
       <main className="gift-page">
@@ -170,7 +149,6 @@ export default function GiftPage() {
     )
   }
 
-  // Successful gift screen
   if (success) {
     return (
       <main className="gift-page">
@@ -251,9 +229,7 @@ export default function GiftPage() {
               maxLength={60}
             />
 
-            {error && (
-              <p className="gift-error">{error}</p>
-            )}
+            {error && <p className="gift-error">{error}</p>}
 
             <button
               className="gift-button"
@@ -277,8 +253,7 @@ export default function GiftPage() {
             </h1>
 
             <p className="gift-description">
-              Write something heartfelt, share a memory,
-              or add a video message.
+              Write something heartfelt or share a favourite photo.
             </p>
 
             <div className="name-divider">✦ ✧ ✦</div>
@@ -332,41 +307,11 @@ export default function GiftPage() {
               )}
             </div>
 
-            <div className="gift-upload">
-              <label className="gift-label" htmlFor="giftVideo">
-                ADD A VIDEO
-              </label>
-
-              <input
-                id="giftVideo"
-                type="file"
-                accept="video/mp4,video/webm,video/quicktime"
-                onChange={(e) => {
-                  setVideo(e.target.files?.[0] || null)
-                }}
-              />
-
-              {videoPreview && (
-                <div className="gift-preview">
-                  <video src={videoPreview} controls />
-
-                  <button
-                    type="button"
-                    onClick={() => setVideo(null)}
-                  >
-                    Remove video
-                  </button>
-                </div>
-              )}
-            </div>
-
             <p className="gift-note">
               Sending as {senderName}
             </p>
 
-            {error && (
-              <p className="gift-error">{error}</p>
-            )}
+            {error && <p className="gift-error">{error}</p>}
 
             <button
               className="gift-button"
