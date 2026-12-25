@@ -70,7 +70,7 @@ export async function GET(
 
     const { data: gifts, error: giftsError } = await supabaseAdmin
       .from('gift_page_gifts')
-      .select('id, sender_name, message, photo_url, video_url, created_at')
+      .select('id, sender_name, message, photo_url, created_at')
       .eq('page_id', page.id)
       .order('created_at', { ascending: false })
 
@@ -79,7 +79,6 @@ export async function GET(
     const giftsWithLinks = await Promise.all(
       (gifts || []).map(async gift => {
         let photoUrl = null
-        let videoUrl = null
 
         if (gift.photo_url) {
           const { data, error } = await supabaseAdmin.storage
@@ -90,19 +89,9 @@ export async function GET(
           photoUrl = data.signedUrl
         }
 
-        if (gift.video_url) {
-          const { data, error } = await supabaseAdmin.storage
-            .from('glow-gifts')
-            .createSignedUrl(gift.video_url, 3600)
-
-          if (error) throw error
-          videoUrl = data.signedUrl
-        }
-
         return {
           ...gift,
           photo_url: photoUrl,
-          video_url: videoUrl,
         }
       })
     )

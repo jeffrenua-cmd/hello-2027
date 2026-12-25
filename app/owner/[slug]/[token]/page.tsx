@@ -8,7 +8,6 @@ type Gift = {
   sender_name: string
   message: string | null
   photo_url: string | null
-  video_url: string | null
   created_at: string
 }
 
@@ -40,7 +39,7 @@ export default function OwnerPage() {
     async function loadGifts() {
       try {
         const response = await fetch(
-         `/api/Owner/${slug}/${token}`,
+          `/api/Owner/${slug}/${token}`,
           { cache: 'no-store' }
         )
 
@@ -154,14 +153,6 @@ export default function OwnerPage() {
                     className="owner-photo"
                     src={gift.photo_url}
                     alt={`A photo sent by ${gift.sender_name}`}
-                  />
-                )}
-
-                {gift.video_url && (
-                  <video
-                    className="owner-video"
-                    src={gift.video_url}
-                    controls
                   />
                 )}
 
